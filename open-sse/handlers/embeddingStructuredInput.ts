@@ -330,6 +330,22 @@ async function prepareGeminiParts(
   });
 }
 
+async function prepareNvidiaNimEmbeddingInput(
+  items: EmbeddingMultimodalItem[],
+  fetchMedia: StructuredEmbeddingFetchOptions["fetchMedia"]
+): Promise<Array<string | Record<string, unknown>>> {
+  const resolved = await resolveInlineItems(items, fetchMedia);
+  return resolved.map(({ item, inline }) => {
+    if (item.type === "text") return item.text;
+    if (item.type === "image") {
+      return `data:${inline!.mediaType};base64,${inline!.data}`;
+    }
+    throw new Error(
+      `NVIDIA NIM embeddings do not support ${item.type} structured input in this translator`
+    );
+  });
+}
+
 function normalizeEmbeddingInputItems(input: unknown): unknown[] {
   if (Array.isArray(input)) return input;
   if (input === undefined || input === null) return [];
@@ -389,6 +405,19 @@ export async function prepareStructuredEmbeddingRequest(
       },
       authHeader,
       normalizeResponse: normalizeGeminiBatchResponse,
+    };
+  }
+  if (provider.structuredInputProtocol === "nvidia-nim-embed") {
+    return {
+      url: provider.baseUrl,
+      body: {
+        ...body,
+        model,
+        input: await prepareNvidiaNimEmbeddingInput(
+          items as EmbeddingMultimodalItem[],
+          options.fetchMedia
+        ),
+      },
     };
   }
   throw new Error(`Provider ${provider.id} has no structured embedding input translator`);

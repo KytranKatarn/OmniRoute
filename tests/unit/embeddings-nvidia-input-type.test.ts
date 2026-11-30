@@ -57,6 +57,36 @@ test("Nemotron 3.5 embedding models route to NVIDIA with query default and passa
   }
 });
 
+test("NVIDIA structured canonical text/image items are translated for Nemotron 3.5", async () => {
+  const originalFetch = globalThis.fetch;
+  const captured: { body?: Record<string, unknown>; url?: string } = {};
+  globalThis.fetch = captureFetch(captured) as typeof fetch;
+  const image = "data:image/png;base64," + "A".repeat(64);
+  try {
+    const result = await handleEmbedding({
+      body: {
+        model: "nvidia/nvidia/nemotron-3.5-embed-1b",
+        input: [
+          { type: "text", text: "synthetic passage" },
+          {
+            type: "image",
+            source: { type: "base64", data: "A".repeat(64), media_type: "image/png" },
+          },
+        ],
+        input_type: "passage",
+      },
+      credentials: { apiKey: "test" },
+      log: null,
+    });
+    assert.equal(result.success, true);
+    assert.equal(captured.url, "https://integrate.api.nvidia.com/v1/embeddings");
+    assert.deepEqual(captured.body?.input, ["synthetic passage", image]);
+    assert.equal(captured.body?.input_type, "passage");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("NVIDIA image passages are preserved and image queries are rejected", async () => {
   const originalFetch = globalThis.fetch;
   const captured: { body?: Record<string, unknown>; url?: string } = {};

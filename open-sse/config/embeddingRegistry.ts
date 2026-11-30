@@ -11,7 +11,8 @@ import { hasUnsafeModelIdSyntax } from "../utils/modelIdSafety.ts";
  */
 
 export type EmbeddingModality = "text" | "image" | "audio" | "video" | "document";
-export type StructuredEmbeddingProtocol = "jina-v1" | "gemini-embed-content" | "llama-cpp-mtmd";
+export type StructuredEmbeddingProtocol =
+  "jina-v1" | "gemini-embed-content" | "llama-cpp-mtmd" | "nvidia-nim-embed";
 export type SingleTextEmbeddingProtocol = "clova-v2";
 
 export interface EmbeddingModel {
@@ -177,6 +178,7 @@ export const EMBEDDING_PROVIDERS: Record<string, EmbeddingProvider> = {
     baseUrl: "https://integrate.api.nvidia.com/v1/embeddings",
     authType: "apikey",
     authHeader: "bearer",
+    structuredInputProtocol: "nvidia-nim-embed",
     // nv-embedqa-* are asymmetric models: NVIDIA NIM rejects requests without an
     // `input_type` ("query" | "passage") with 400 "'input_type' parameter is
     // required". Default to "query" when the client omits it (issue #1378).
@@ -187,6 +189,7 @@ export const EMBEDDING_PROVIDERS: Record<string, EmbeddingProvider> = {
         id: "nvidia/nemotron-3.5-embed-1b",
         name: "Nemotron 3.5 Embed 1B",
         dimensions: 2048,
+        modalities: ["text", "image"],
         defaultParams: { input_type: "query" },
       },
       {
@@ -194,6 +197,7 @@ export const EMBEDDING_PROVIDERS: Record<string, EmbeddingProvider> = {
         id: "nvidia/nemotron-3.5-embed-8b",
         name: "Nemotron 3.5 Embed 8B",
         dimensions: 4096,
+        modalities: ["text", "image"],
         defaultParams: { input_type: "query" },
       },
       {

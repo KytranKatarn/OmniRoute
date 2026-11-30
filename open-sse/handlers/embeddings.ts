@@ -425,6 +425,8 @@ async function applyStructuredTransport(
   } else if (runtime.providerConfig.structuredInputProtocol === "llama-cpp-mtmd") {
     // Same URL/auth as text; only the canonical items change shape.
     if (canonical) await prepareLlamaCppInput(runtime, prepared);
+  } else if (runtime.providerConfig.structuredInputProtocol === "nvidia-nim-embed") {
+    if (canonical) await prepareNativeTransport(runtime, prepared, token);
   } else if (useGeminiNative || (!passThroughJina && canonical)) {
     await prepareNativeTransport(runtime, prepared, token);
   }
